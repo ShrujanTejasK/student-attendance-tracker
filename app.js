@@ -1,0 +1,124 @@
+"use strict";
+
+const STORAGE_KEY = "rollcall.v1";
+const labels = { dashboard: "Dashboard", students: "Students", attendance: "Mark Attendance", reports: "Reports" };
+const screen = document.querySelector("#screen");
+const pages = {};
+let noticeTimer;
+
+function localDate(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map(value => String(value).padStart(2, "0")).join("-");
+}
+
+function displayDate(value) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    .format(new Date(value + "T12:00:00"));
+}
+
+function sampleData() {
+  const names = ["Aarav Rao", "Diya Shetty", "Ishaan Kumar", "Meera Hegde", "Nisha Reddy", "Vihaan Patil"];
+  const students = names.map((name, index) => ({ id: String(index + 1), name, usn: "DEMO" + String(index + 1).padStart(3, "0") }));
+  const records = {};
+  for (let offset = 3; offset > 0; offset--) {
+    const date = new Date();
+    date.setDate(date.getDate() - offset);
+    records[localDate(date)] = Object.fromEntries(students.map((student, index) => [
+      student.id, (offset + index) % 5 === 0 ? "absent" : "present"
+    ]));
+  }
+  return { students, records };
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved?.students) && saved.records && !Array.isArray(saved.records) && typeof saved.records === "object") return saved;
+  } catch {
+    setTimeout(() => notify("Saved data could not be read. Sample data is displayed."), 0);
+  }
+  return sampleData();
+}
+
+let state = load();
+
+function save(next) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    state = next;
+    return true;
+  } catch {
+    notify("Could not save. Check that browser storage is available.");
+    return false;
+  }
+}
+
+function escapeText(value) {
+  const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, character => replacements[character]);
+}
+
+function notify(message) {
+  clearTimeout(noticeTimer);
+  const notice = document.querySelector("#notice");
+  notice.textContent = message;
+  noticeTimer = setTimeout(() => { notice.textContent = ""; }, 4000);
+}
+
+function summary(records) {
+  const statuses = Object.values(records);
+  return {
+    present: statuses.filter(status => status === "present").length,
+    absent: statuses.filter(status => status === "absent").length
+  };
+}
+
+function rate(present, total) {
+  return total ? Math.round(100 * present / total) + "%" : "—";
+}
+
+function heading(title, description, action = "") {
+  return `<div class="heading"><div><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+}
+
+pages.dashboard = () => {
+  const dates = Object.keys(state.records).sort().reverse();
+  const counts = dates.map(date => summary(state.records[date]));
+  const present = counts.reduce((sum, count) => sum + count.present, 0);
+  const absent = counts.reduce((sum, count) => sum + count.absent, 0);
+  screen.innerHTML = `
+    <section class="hero"><small>C1 Git Batch</small><h1>Attendance overview</h1>
+    <p>Manage your class roster, take attendance, and review saved sessions.</p>
+    <a class="button primary" href="#attendance">Mark attendance <span aria-hidden="true">→</span></a></section>
+    <section class="stats" aria-label="Class statistics">
+      <div class="stat"><span class="muted">Students</span><strong>${state.students.length}</strong></div>
+      <div class="stat"><span class="muted">Sessions</span><strong>${dates.length}</strong></div>
+      <div class="stat"><span class="muted">Attendance rate</span><strong>${rate(present, present + absent)}</strong></div>
+    </section>
+    <section class="panel"><div class="panel-head"><div><h2>Recent sessions</h2><p>Open a session to review or correct attendance.</p></div><a class="button" href="#reports">View reports</a></div>
+    ${dates.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Present</th><th scope="col">Absent</th><th scope="col">Attendance</th><th scope="col">Action</th></tr></thead>
+    <tbody>${dates.slice(0, 5).map((date, index) => {
+      const { present, absent } = counts[index];
+      return `<tr><td><strong>${displayDate(date)}</strong></td><td>${present}</td><td>${absent}</td><td><span class="badge">${rate(present, present + absent)}</span></td><td><a class="button" href="#attendance/${date}">Open session</a></td></tr>`;
+    }).join("")}</tbody></table></div>` : '<p class="empty">No saved sessions yet.</p>'}</section>`;
+};
+
+function render(focus = false) {
+  const [candidate, parameter] = location.hash.slice(1).split("/");
+  const page = Object.hasOwn(labels, candidate) ? candidate : "dashboard";
+  document.querySelector("#breadcrumb").textContent = labels[page];
+  document.title = labels[page] + " · Rollcall";
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#" + page) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (Object.hasOwn(pages, page)) pages[page](parameter);
+  else screen.innerHTML = heading(labels[page], "This feature will be available after its branch is merged.");
+  if (focus) screen.focus();
+}
+
+window.addEventListener("hashchange", () => render(true));
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("#today").textContent = displayDate(localDate());
+  render();
+});
