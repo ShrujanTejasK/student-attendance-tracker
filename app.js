@@ -86,15 +86,28 @@ pages.dashboard = () => {
   const counts = dates.map(date => summary(state.records[date]));
   const present = counts.reduce((sum, count) => sum + count.present, 0);
   const absent = counts.reduce((sum, count) => sum + count.absent, 0);
+  const today = localDate();
+  const savedToday = Object.hasOwn(state.records, today);
+  const recent = dates.slice(0, 7).reverse();
+  const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
   screen.innerHTML = `
     <section class="hero"><small>C1 Git Batch</small><h1>Attendance overview</h1>
-    <p>Manage your class roster, take attendance, and review saved sessions.</p>
-    <a class="button primary" href="#attendance">Mark attendance <span aria-hidden="true">→</span></a></section>
+    <p>Take roll call, track attendance across sessions, and spot who needs a follow-up.</p>
+    <a class="button primary" href="#attendance">${savedToday ? "Review today’s attendance" : "Mark today’s attendance"} <span aria-hidden="true">→</span></a>
+    <div class="today-card"><span>Today · ${displayDate(today)}</span><strong>${savedToday ? "Attendance saved" : "Attendance pending"}</strong></div></section>
     <section class="stats" aria-label="Class statistics">
       <div class="stat"><span class="muted">Students</span><strong>${state.students.length}</strong></div>
-      <div class="stat"><span class="muted">Sessions</span><strong>${dates.length}</strong></div>
+      <div class="stat"><span class="muted">Saved sessions</span><strong>${dates.length}</strong></div>
       <div class="stat"><span class="muted">Attendance rate</span><strong>${rate(present, present + absent)}</strong></div>
     </section>
+    <section class="panel trend-panel"><div class="panel-head"><div><h2>Attendance trend</h2><p>Present students as a share of each saved session.</p></div></div>
+    ${recent.length ? `<ul class="trend" style="--sessions:${recent.length}">${recent.map(date => {
+      const { present, absent } = summary(state.records[date]);
+      const percentage = rate(present, present + absent);
+      return `<li><a href="#attendance/${date}" aria-label="${displayDate(date)}, ${percentage} attendance">
+        <strong>${percentage}</strong><span class="trend-track" aria-hidden="true"><span style="--rate:${percentage === "—" ? "0%" : percentage}"></span></span>
+        <time datetime="${date}">${shortDate.format(new Date(date + "T12:00:00"))}</time></a></li>`;
+    }).join("")}</ul>` : '<p class="empty">Save a session to start tracking attendance.</p>'}</section>
     <section class="panel"><div class="panel-head"><div><h2>Recent sessions</h2><p>Open a session to review or correct attendance.</p></div><a class="button" href="#reports">View reports</a></div>
     ${dates.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Present</th><th scope="col">Absent</th><th scope="col">Attendance</th><th scope="col">Action</th></tr></thead>
     <tbody>${dates.slice(0, 5).map((date, index) => {
