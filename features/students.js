@@ -56,7 +56,7 @@ pages.students = () => {
     const usn = form.elements.usn.value.trim().toUpperCase();
     const duplicate = state.students.some(student => student.usn.toUpperCase() === usn && student.id !== editing?.id);
     if (!name || duplicate) {
-      error.textContent = duplicate ? "A student already uses this USN." : "Enter a student name.";
+      error.textContent = duplicate ? "This USN is already registered. Enter a different USN." : "Enter a student name.";
       error.hidden = false;
       return;
     }
