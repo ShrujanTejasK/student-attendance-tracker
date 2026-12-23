@@ -67,7 +67,10 @@ pages.attendance = parameter => {
     event.preventDefault();
     if (submit.disabled || !form.reportValidity()) return;
     const records = { ...state.records, [date.value]: { ...currentDraft() } };
-    if (save({ ...state, records })) notify("Attendance saved for " + displayDate(date.value) + ".");
+    if (save({ ...state, records })) {
+  const { present, absent } = summary(records[date.value]);
+  notify(Attendance saved for ${displayDate(date.value)}. Present: ${present}, Absent: ${absent}.);
+}
   };
   drawList();
 };
