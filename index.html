@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eee9ff">
+<title>Rollcall · Student Attendance Tracker</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="features/students.css">
+<link rel="stylesheet" href="features/attendance.css">
+<link rel="stylesheet" href="features/reports.css">
+<script defer src="app.js"></script>
+<script defer src="features/students.js"></script>
+<script defer src="features/attendance.js"></script>
+<script defer src="features/reports.js"></script>
+</head>
+<body>
+<a class="skip" href="#screen">Skip to content</a>
+<aside>
+  <a class="brand" href="#dashboard"><span class="mark" aria-hidden="true">✓</span><span>Rollcall<small>Student Attendance Tracker</small></span></a>
+  <nav aria-label="Main navigation">
+    <a href="#dashboard"><span aria-hidden="true">⌂</span>Dashboard</a>
+    <a href="#students"><span aria-hidden="true">♙</span>Students</a>
+    <a href="#attendance"><span aria-hidden="true">☑</span>Mark Attendance</a>
+    <a href="#reports"><span aria-hidden="true">▥</span>Reports</a>
+  </nav>
+  <div class="sidebar-foot"><span class="group-mark" aria-hidden="true">C1</span><div>C1 Git Batch<small>Class workspace</small></div></div>
+</aside>
+<main>
+  <header class="topbar"><span>Class workspace <b aria-hidden="true">/</b> <strong id="breadcrumb">Dashboard</strong></span><span id="today"></span></header>
+  <div id="screen" tabindex="-1"></div>
+</main>
+<div id="notice" role="status" aria-live="polite"></div>
+</body>
+</html>
