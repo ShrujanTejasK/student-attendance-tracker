@@ -1,1 +1,5 @@
-/* Replaced by the feature branch. */
+#report-date{min-width:10rem}
+#student-report td:nth-child(n+3){font-variant-numeric:tabular-nums}
+
+.report-filters { display: flex; flex-wrap: wrap; gap: .75rem; }
+.report-filters select { min-width: 10rem; }
