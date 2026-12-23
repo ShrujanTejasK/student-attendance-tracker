@@ -1,0 +1,11 @@
+name: Rollcall checks
+
+on: push
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: find . -path './.git' -prune -o -name '*.js' -exec node --check {} +
