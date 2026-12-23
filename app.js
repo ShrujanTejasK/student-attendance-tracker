@@ -101,7 +101,7 @@ pages.dashboard = parameter => {
   const recent = dates.slice(0, 7).reverse();
   const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short" });
   screen.innerHTML = `
-    <section class="hero"><small>C1 Git Batch</small><h1>Take roll call.</h1>
+    <section class="hero"><small>C1 Git Batch</small><h1>Student Attendance Tracker</h1>
     <p>${savedToday ? "Today’s attendance is saved." : "Today’s attendance is ready to mark."}</p>
     <a class="button primary" href="#attendance">${savedToday ? "Review today’s attendance" : "Mark today’s attendance"} <span aria-hidden="true">→</span></a>
     <div class="hero-art" aria-hidden="true"><i class="art-orbit"></i><i class="art-tile">✓</i><i class="art-ball"></i></div></section>
