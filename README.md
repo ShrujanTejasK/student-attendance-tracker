@@ -52,3 +52,13 @@ git push -u origin feature/students
 ```
 
 Use the corresponding branch, files, and commit message for Attendance and Reports. Open a PR per teammate, then merge Students, Attendance, and Reports in that order and run the live demo on `main`. The commit graph can be shown with `git log --oneline --graph --all`.
+
+## Enable the pre-commit hook
+
+Run this once after cloning the repository:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The hook checks staged changes for whitespace errors before each commit.
