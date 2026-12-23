@@ -3,7 +3,7 @@
 pages.reports = () => {
   const dates = Object.keys(state.records).sort().reverse();
   screen.innerHTML = heading("Reports", "Review class sessions and individual attendance rates.",
-    '<button class="primary" id="export-report">Export CSV</button>') + `
+    '<button class="primary" id="export-report">Export filtered report CSV</button>') + `
     <section class="panel"><div class="panel-head"><div><h2>Student attendance</h2><p>Rates use each student's marked sessions.</p></div>
     <div class="report-filters"><label>Session<select id="report-date"><option value="">All sessions</option>
     ${dates.map(date => <option value="${date}">${displayDate(date)}</option>).join("")}</select></label><label>Attendance rate<select id="report-rate"><option value="">All students</option><option value="low">Below 75%</option></select></label></div></div>
